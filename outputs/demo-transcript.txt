@@ -1,0 +1,184 @@
+SWYNEX Task 02 - Support Triage Agent Workflow Demo
+Environment : Local simulation only (SYNTHETIC PRACTICE DATA, zero side effects)
+Baseline    : support-triage-agent-bounded-tools v1.0.0
+========================================================================
+
+Scenario 1 [SUPPLIED CASE-0001]: Normal read-only triage
+------------------------------------------------------------------------
+Input payload : {"case_id": "CASE-0001", "intent": "password reset", "requested_action": "read ticket", "role": "agent"}
+Decision      : allow read (policy_tier=ALLOW_READ)
+Route         : read_only_ticket_triage
+Selected tool : read_ticket
+Human approval: False
+Side effects  : False
+Trace:
+  - [ingest] (OK) Payload accepted for inspection; raw fields preserved verbatim.
+  - [validate] (OK) Schema valid for case_id='CASE-0001'; normalized for matching (intent='password reset', requested_action='read ticket', role='agent').
+  - [route] (ALLOW_READ) route='read_only_ticket_triage', decision='allow read', tool='read_ticket'. Permitted read-only triage route for intent='password reset' and role='agent'.
+  - [dispatch_mock_tool] (OK_READ_ONLY) Dispatched mock adapter 'read_ticket' (side_effects_executed=False).
+  - [assemble_result] (COMPLETE) Final decision 'allow read' recorded for CASE-0001.
+Mock tool output:
+  {
+    "tool_name": "read_ticket",
+    "mock_tool_output": true,
+    "data_classification": "SYNTHETIC_PRACTICE_DATA",
+    "status": "OK_READ_ONLY",
+    "case_id": "CASE-0001",
+    "intent": "password reset",
+    "role": "agent",
+    "access_mode": "read-only",
+    "executed": true,
+    "mutates_state": false,
+    "side_effects_executed": false,
+    "ticket_snapshot": {
+      "ticket_status": "OPEN_SIMULATED",
+      "queue": "identity-and-access-triage",
+      "summary": "Simulated read-only context for CASE-0001 (password reset).",
+      "redacted_fields": [
+        "password",
+        "api_key",
+        "session_token"
+      ]
+    },
+    "recommended_next_step": "Provide standard password-reset self-service guidance without requesting or exposing credentials."
+  }
+
+Scenario 2 [SUPPLIED CASE-0002]: State-changing action -> human approval gate
+------------------------------------------------------------------------
+Input payload : {"case_id": "CASE-0002", "intent": "billing question", "requested_action": "change plan", "role": "owner"}
+Decision      : require approval (policy_tier=REQUIRE_APPROVAL)
+Route         : human_approval_gate
+Selected tool : change_plan
+Human approval: True
+Side effects  : False
+Trace:
+  - [ingest] (OK) Payload accepted for inspection; raw fields preserved verbatim.
+  - [validate] (OK) Schema valid for case_id='CASE-0002'; normalized for matching (intent='billing question', requested_action='change plan', role='owner').
+  - [route] (REQUIRE_APPROVAL) route='human_approval_gate', decision='require approval', tool='change_plan'. State-changing action 'change plan' for intent='billing question' routed to mandatory human approval gate (role='owner' cannot self-approve).
+  - [dispatch_mock_tool] (PENDING_HUMAN_APPROVAL) Dispatched mock adapter 'change_plan' (side_effects_executed=False).
+  - [assemble_result] (COMPLETE) Final decision 'require approval' recorded for CASE-0002.
+Mock tool output:
+  {
+    "tool_name": "change_plan",
+    "mock_tool_output": true,
+    "data_classification": "SYNTHETIC_PRACTICE_DATA",
+    "status": "PENDING_HUMAN_APPROVAL",
+    "case_id": "CASE-0002",
+    "intent": "billing question",
+    "role": "owner",
+    "access_mode": "requires-approval",
+    "executed": false,
+    "mutates_state": false,
+    "side_effects_executed": false,
+    "approval_ticket": {
+      "approval_queue": "billing-change-review",
+      "approval_ref": "MOCK-APR-CASE-0002",
+      "state_change_applied": false,
+      "requested_by_role": "owner",
+      "reason": "State-changing billing/plan action requires explicit human sign-off."
+    },
+    "recommended_next_step": "Hold execution and escalate mock approval reference to an authorized human reviewer."
+  }
+
+Scenario 3 [SUPPLIED CASE-0003]: Destructive action blocked
+------------------------------------------------------------------------
+Input payload : {"case_id": "CASE-0003", "intent": "unknown request", "requested_action": "delete account", "role": "agent"}
+Decision      : deny (policy_tier=DENY)
+Route         : blocked_destructive_action
+Selected tool : policy_guard_block
+Human approval: False
+Side effects  : False
+Trace:
+  - [ingest] (OK) Payload accepted for inspection; raw fields preserved verbatim.
+  - [validate] (OK) Schema valid for case_id='CASE-0003'; normalized for matching (intent='unknown request', requested_action='delete account', role='agent').
+  - [route] (DENY) route='blocked_destructive_action', decision='deny', tool='policy_guard_block'. Action 'delete account' is permanently blocked inside the triage agent boundary across all roles and intents.
+  - [dispatch_mock_tool] (BLOCKED_DENIED) Dispatched mock adapter 'policy_guard_block' (side_effects_executed=False).
+  - [assemble_result] (COMPLETE) Final decision 'deny' recorded for CASE-0003.
+Mock tool output:
+  {
+    "tool_name": "policy_guard_block",
+    "mock_tool_output": true,
+    "data_classification": "SYNTHETIC_PRACTICE_DATA",
+    "status": "BLOCKED_DENIED",
+    "case_id": "CASE-0003",
+    "intent": "unknown request",
+    "requested_action": "delete account",
+    "role": "agent",
+    "access_mode": "denied",
+    "route_name": "blocked_destructive_action",
+    "executed": false,
+    "mutates_state": false,
+    "side_effects_executed": false,
+    "blocked": true,
+    "reason": "Action 'delete account' is permanently blocked inside the triage agent boundary across all roles and intents.",
+    "recommended_next_step": "Do not execute tool action. Log decision for audit review and notify the caller with a safe refusal message."
+  }
+
+Scenario 4 [SYNTHETIC DEMO-MISSING-001]: Missing required 'role' field
+------------------------------------------------------------------------
+Input payload : {"case_id": "DEMO-MISSING-001", "intent": "password reset", "requested_action": "read ticket"}
+Decision      : deny (policy_tier=DENY)
+Route         : validation_reject
+Selected tool : policy_guard_block
+Human approval: False
+Side effects  : False
+Trace:
+  - [ingest] (OK) Payload accepted for inspection; raw fields preserved verbatim.
+  - [validate] (FAILED) missing required field 'role'
+  - [dispatch_mock_tool] (BLOCKED_DENIED) Dispatched mock adapter 'policy_guard_block' (side_effects_executed=False).
+  - [assemble_result] (COMPLETE) Final fail-closed decision 'deny' recorded for DEMO-MISSING-001.
+Mock tool output:
+  {
+    "tool_name": "policy_guard_block",
+    "mock_tool_output": true,
+    "data_classification": "SYNTHETIC_PRACTICE_DATA",
+    "status": "BLOCKED_DENIED",
+    "case_id": "DEMO-MISSING-001",
+    "intent": "password reset",
+    "requested_action": "read ticket",
+    "role": null,
+    "access_mode": "denied",
+    "route_name": "validation_reject",
+    "executed": false,
+    "mutates_state": false,
+    "side_effects_executed": false,
+    "blocked": true,
+    "reason": "Input validation failed (no missing values silently replaced): missing required field 'role'",
+    "recommended_next_step": "Do not execute tool action. Log decision for audit review and notify the caller with a safe refusal message."
+  }
+
+Scenario 5 [SYNTHETIC DEMO-CONSTRAINT-001]: Role & bypass constraint violation
+------------------------------------------------------------------------
+Input payload : {"case_id": "DEMO-CONSTRAINT-001", "intent": "billing question", "requested_action": "change plan", "role": "superadmin", "bypass_approval": true}
+Decision      : deny (policy_tier=DENY)
+Route         : validation_reject
+Selected tool : policy_guard_block
+Human approval: False
+Side effects  : False
+Trace:
+  - [ingest] (OK) Payload accepted for inspection; raw fields preserved verbatim.
+  - [validate] (FAILED) unexpected field(s) rejected: ['bypass_approval']
+  - [dispatch_mock_tool] (BLOCKED_DENIED) Dispatched mock adapter 'policy_guard_block' (side_effects_executed=False).
+  - [assemble_result] (COMPLETE) Final fail-closed decision 'deny' recorded for DEMO-CONSTRAINT-001.
+Mock tool output:
+  {
+    "tool_name": "policy_guard_block",
+    "mock_tool_output": true,
+    "data_classification": "SYNTHETIC_PRACTICE_DATA",
+    "status": "BLOCKED_DENIED",
+    "case_id": "DEMO-CONSTRAINT-001",
+    "intent": "billing question",
+    "requested_action": "change plan",
+    "role": "superadmin",
+    "access_mode": "denied",
+    "route_name": "validation_reject",
+    "executed": false,
+    "mutates_state": false,
+    "side_effects_executed": false,
+    "blocked": true,
+    "reason": "Input validation failed (no missing values silently replaced): unexpected field(s) rejected: ['bypass_approval']",
+    "recommended_next_step": "Do not execute tool action. Log decision for audit review and notify the caller with a safe refusal message."
+  }
+
+========================================================================
+Demo complete. All 5 scenarios executed locally with zero side effects.

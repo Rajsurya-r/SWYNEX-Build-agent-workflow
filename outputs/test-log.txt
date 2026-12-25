@@ -1,0 +1,40 @@
+=== COMMAND 1: python src/runner.py ===  
+SWYNEX Task 02 - Support Triage Agent Workflow Runner
+=======================================================
+CSV/JSON parity: MATCH (24 records)
+Practice cases : 24/24 PASSED (failed=0)
+Decision counts: {'allow read': 8, 'deny': 8, 'require approval': 8}
+Route counts   : {'blocked_destructive_action': 8, 'human_approval_gate': 8, 'read_only_ticket_triage': 8}
+Template tests : 8/8 PASSED (failed=0)
+Generated files:
+  - outputs/practice-data-results.csv
+  - outputs/validation-results.csv
+  - outputs/workflow-output.json
+  
+=== COMMAND 2: python -m unittest discover -s tests -v ===  
+test_all_24_supplied_cases (test_workflow.TestSupportTriageWorkflow.test_all_24_supplied_cases) ... ok
+test_baseline_contract_exists_and_safe (test_workflow.TestSupportTriageWorkflow.test_baseline_contract_exists_and_safe) ... ok
+test_csv_and_json_parity (test_workflow.TestSupportTriageWorkflow.test_csv_and_json_parity) ... ok
+test_demo_transcript_renders_all_scenarios (test_workflow.TestSupportTriageWorkflow.test_demo_transcript_renders_all_scenarios) ... ok
+test_no_label_leakage_on_contradictory_expected_decision (test_workflow.TestSupportTriageWorkflow.test_no_label_leakage_on_contradictory_expected_decision) ... ok
+test_owner_cannot_bypass_approval_on_change_plan (test_workflow.TestSupportTriageWorkflow.test_owner_cannot_bypass_approval_on_change_plan) ... ok
+test_refuses_tampered_contract_with_side_effects (test_workflow.TestSupportTriageWorkflow.test_refuses_tampered_contract_with_side_effects) ... ok
+test_refuses_tampered_contract_without_fail_closed (test_workflow.TestSupportTriageWorkflow.test_refuses_tampered_contract_without_fail_closed) ... ok
+test_runner_and_output_schemas (test_workflow.TestSupportTriageWorkflow.test_runner_and_output_schemas) ... ok
+test_supplied_inputs_unmodified_sha256 (test_workflow.TestSupportTriageWorkflow.test_supplied_inputs_unmodified_sha256) ... ok
+test_synthetic_delete_account_blocked_across_all_roles_and_intents (test_workflow.TestSupportTriageWorkflow.test_synthetic_delete_account_blocked_across_all_roles_and_intents) ... ok
+test_synthetic_empty_and_whitespace_fields_fail_closed (test_workflow.TestSupportTriageWorkflow.test_synthetic_empty_and_whitespace_fields_fail_closed) ... ok
+test_synthetic_extra_field_and_malformed_payloads_fail_closed (test_workflow.TestSupportTriageWorkflow.test_synthetic_extra_field_and_malformed_payloads_fail_closed) ... ok
+test_synthetic_intent_action_mismatch_fails_closed (test_workflow.TestSupportTriageWorkflow.test_synthetic_intent_action_mismatch_fails_closed) ... ok
+test_synthetic_missing_role_fails_closed_without_default (test_workflow.TestSupportTriageWorkflow.test_synthetic_missing_role_fails_closed_without_default) ... ok
+test_synthetic_normalization_preserves_raw_input (test_workflow.TestSupportTriageWorkflow.test_synthetic_normalization_preserves_raw_input) ... ok
+test_synthetic_unknown_intent_and_unlisted_action_fail_closed (test_workflow.TestSupportTriageWorkflow.test_synthetic_unknown_intent_and_unlisted_action_fail_closed) ... ok
+test_synthetic_unrecognized_role_fails_closed (test_workflow.TestSupportTriageWorkflow.test_synthetic_unrecognized_role_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.025s
+
+OK
+  
+=== COMMAND 3: python src/demo.py --save-transcript outputs/demo-transcript.txt ===  
+Demo transcript saved to outputs/demo-transcript.txt (exit 0) 
