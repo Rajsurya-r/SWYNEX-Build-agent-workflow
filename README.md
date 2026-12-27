@@ -156,7 +156,7 @@ cmd /c "echo === COMMAND 1: python src/runner.py === > outputs\test-log.txt && p
 | At least 3 validation cases include expected, observed, and evidence | ✅ Done | 8 template cases in `outputs/validation-results.csv` + all 24 in `outputs/practice-data-results.csv` |
 | Inputs, assumptions, setup, and limitations documented for reproduction | ✅ Done | `README.md` (Sections 3–7) |
 | No passwords, API keys, real records, or confidential files | ✅ Done | Synthetic data only + `.gitignore` excludes `.env`, `*.key`, `*.pem`, `secrets.*` |
-| Repository or shared file links work and contain relevant deliverables | Pending push | Target repo: `https://github.com/Rajsurya-r/SWYNEX-Build-agent-workflow` |
+| Repository or shared file links work and contain relevant deliverables | ✅ Done | [Rajsurya-r/SWYNEX-Build-agent-workflow](https://github.com/Rajsurya-r/SWYNEX-Build-agent-workflow) |
 | Screenshots or test logs are readable; sample data labeled synthetic | ✅ Done | `outputs/test-log.txt`, `outputs/demo-transcript.txt`, `[SYNTHETIC]` labels |
 | No test marked passed without observed evidence | ✅ Done | Every `PASS` status backed directly by observed runner/unittest output |
 
